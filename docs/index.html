@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111214">
+  <meta name="description" content="写真を撮って、そのままクリップボードへ。端末内で完結するカメラアプリ。">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="./style.css">
+  <title>SnapCopy</title>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 6h4l1.5-2h5L16 6h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h7m4 0h5M4 17h3m4 0h9"/><circle cx="13" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.8 2.8 0 1 1 4.7 2c-1.2 1-2 1.6-2 3m0 3h.01"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.3h16M4 14.7h16M9.3 4v16m5.4-16v16"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-flip" viewBox="0 0 24 24"><path d="M3 11a9 9 0 0 1 16-5l2 2m0-5v5h-5M21 13a9 9 0 0 1-16 5l-2-2m0 5v-5h5"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+    <symbol id="i-stack" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2m3-1 2-2 2 2 2-3 3 3"/></symbol>
+    <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m3 16 5-4 4 4 4-5 5 5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-select" viewBox="0 0 24 24"><path d="M9 4h6m-6 16h6M4 9v6m16-6v6M4 6V5a1 1 0 0 1 1-1h1m12 0h1a1 1 0 0 1 1 1v1m0 12v1a1 1 0 0 1-1 1h-1M6 20H5a1 1 0 0 1-1-1v-1m5-6 2 2 4-4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M3 9a8 8 0 1 1 2 9M3 4v5h5"/><path d="m12 8 4 4-4 4-4-4z"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="m8 5-5 5 5 5m-5-5h11a5 5 0 0 1 0 10h-2"/></symbol>
+    <symbol id="i-crop" viewBox="0 0 24 24"><path d="M6 3v15h15M3 6h15v15"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v9m5.7-6.7a8 8 0 1 1-11.4 0"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  </svg>
+
+  <header class="top">
+    <div class="top-inner">
+      <div class="brand"><img src="./assets/brand.svg" alt="" width="38" height="38"><span>Snap<span>Copy</span></span></div>
+      <div class="top-actions">
+        <button id="help-open" class="icon-button" aria-label="使い方" title="使い方"><svg><use href="#i-help"/></svg></button>
+        <button id="settings-open" class="icon-button mobile-only" aria-label="撮影設定" title="撮影設定"><svg><use href="#i-menu"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <div class="heading">
+      <h1 id="screen-title">カメラ</h1>
+      <span id="camera-status" class="status"><span></span><span id="status-label">カメラ停止中</span></span>
+    </div>
+
+    <div class="workbench">
+      <section id="capture-panel" class="surface capture-panel" aria-label="カメラ">
+        <div id="finder" class="finder" data-source="off">
+          <img id="sample" class="feed sample" src="./assets/scene.webp" alt="">
+          <video id="camera" class="feed" autoplay playsinline muted hidden></video>
+          <div class="shade" aria-hidden="true"></div>
+          <div id="finder-grid" class="finder-grid" aria-hidden="true"></div>
+          <div class="finder-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div class="finder-top" aria-hidden="true"><span id="lens-label">プレビュー</span><span id="quality-label">写真</span></div>
+          <div id="start-screen" class="start-screen">
+            <span class="start-icon"><svg><use href="#i-camera"/></svg></span>
+            <h2 id="start-title">カメラを起動</h2>
+            <p id="camera-message">撮った写真を、そのままクリップボードへ。</p>
+            <button id="start-camera" class="primary"><svg><use href="#i-camera"/></svg>カメラを許可</button>
+            <button id="sample-start" class="text-button">サンプルで試す</button>
+          </div>
+          <output id="zoom-label" class="zoom-label" hidden>1×</output>
+          <div id="focus-box" class="focus-box" hidden aria-hidden="true"></div>
+          <div id="flash" class="flash" aria-hidden="true"></div>
+        </div>
+        <div class="camera-controls">
+          <button id="grid-button" class="tool-button" aria-pressed="true"><svg><use href="#i-grid"/></svg><span>グリッド</span></button>
+          <div class="shutter-wrap"><button id="shutter" class="shutter" aria-label="撮影" title="撮影"><span></span></button></div>
+          <button id="flip" class="tool-button" disabled><svg><use href="#i-flip"/></svg><span>切り替え</span></button>
+        </div>
+      </section>
+
+      <section id="editor-panel" class="surface editor-panel" aria-label="写真を編集" hidden>
+        <div class="editor-top">
+          <button id="editor-back" class="soft"><svg><use href="#i-camera"/></svg>カメラ</button>
+          <output id="image-size" class="image-size"></output>
+          <button id="delete-photo" class="icon-button danger" aria-label="この写真を削除" title="この写真を削除"><svg><use href="#i-trash"/></svg></button>
+        </div>
+        <div id="editor-viewport" class="editor-viewport">
+          <div id="editor-stage" class="editor-stage">
+            <canvas id="edit-image" aria-label="撮影した写真"></canvas>
+            <div id="crop-box" class="crop-box">
+              <div class="crop-grid" aria-hidden="true"></div>
+              <span data-handle="n"></span><span data-handle="e"></span><span data-handle="s"></span><span data-handle="w"></span>
+              <span data-handle="nw"></span><span data-handle="ne"></span><span data-handle="sw"></span><span data-handle="se"></span>
+            </div>
+          </div>
+          <span id="editor-loading" class="editor-loading" hidden>画像を表示中…</span>
+        </div>
+        <div class="edit-controls">
+          <div id="ratios" class="segments" aria-label="トリミング比率">
+            <button data-ratio="" aria-pressed="true">自由</button><button data-ratio="1" aria-pressed="false">1:1</button><button data-ratio="1.3333333333333333" aria-pressed="false">4:3</button><button data-ratio="1.7777777777777777" aria-pressed="false">16:9</button>
+          </div>
+          <div class="edit-tools">
+            <button id="rotate" class="icon-button" aria-label="右に90度回転" title="右に90度回転"><svg><use href="#i-rotate"/></svg></button>
+            <button id="undo" class="icon-button" aria-label="元に戻す" title="元に戻す"><svg><use href="#i-undo"/></svg></button>
+            <button id="reset" class="soft" title="元画像に戻す">リセット</button>
+            <div class="zoom-tools">
+              <button id="crop-out" class="icon-button" aria-label="トリミング範囲を広げる" title="トリミング範囲を広げる"><svg><use href="#i-minus"/></svg></button>
+              <button id="crop-in" class="icon-button" aria-label="トリミング範囲を狭める" title="トリミング範囲を狭める"><svg><use href="#i-plus"/></svg></button>
+            </div>
+          </div>
+          <button id="copy-photo" class="primary" disabled><svg><use href="#i-copy"/></svg><span>画像をコピー</span></button>
+        </div>
+      </section>
+
+      <aside id="sidebar" class="sidebar" aria-label="撮影設定">
+        <div class="surface settings-card">
+          <div class="card-heading"><span class="small-icon"><svg><use href="#i-menu"/></svg></span><h2>撮影設定</h2><button id="settings-close" class="icon-button mobile-only" aria-label="設定を閉じる"><svg><use href="#i-close"/></svg></button></div>
+          <div class="mode-settings">
+            <h3>撮影モード</h3>
+            <div class="segments modes" aria-label="撮影モード">
+              <button data-mode="single" aria-pressed="true"><svg><use href="#i-camera"/></svg>通常撮影</button>
+              <button data-mode="burst" aria-pressed="false"><svg><use href="#i-stack"/></svg>連続撮影</button>
+            </div>
+            <p id="mode-detail">撮影後に編集画面を開きます。</p>
+          </div>
+          <div class="setting-row"><span class="row-icon"><svg><use href="#i-copy"/></svg></span><span><strong>自動コピー</strong><small>シャッターと同時にコピー</small></span><button id="auto-toggle" class="switch" role="switch" aria-label="自動コピー" aria-checked="false"></button></div>
+          <div class="setting-row"><span class="row-icon"><svg><use href="#i-grid"/></svg></span><span><strong>グリッド線</strong><small>撮影画面にガイドを表示</small></span><button id="grid-toggle" class="switch" role="switch" aria-label="グリッド線" aria-checked="true"></button></div>
+          <div id="camera-actions" class="camera-actions" hidden><button id="camera-stop" class="soft"><svg><use href="#i-power"/></svg><span>カメラを停止</span></button></div>
+        </div>
+        <div class="privacy-card">
+          <span class="small-icon privacy-icon"><svg><use href="#i-lock"/></svg></span>
+          <div><h2>端末内だけで処理</h2><p>写真は一時メモリに保持し、アプリを閉じると消えます。</p></div>
+        </div>
+      </aside>
+    </div>
+
+    <section class="surface history" aria-labelledby="history-title">
+      <div class="history-heading">
+        <div class="history-title"><svg><use href="#i-stack"/></svg><h2 id="history-title">一時履歴</h2><output id="history-count" aria-label="履歴の枚数">0 / 5</output></div>
+        <div class="history-actions">
+          <button id="multi-toggle" class="soft" aria-pressed="false" disabled><svg><use href="#i-select"/></svg><span>複数選択</span></button>
+          <button id="delete-all" class="icon-button danger" aria-label="履歴をすべて削除" title="履歴をすべて削除" disabled><svg><use href="#i-trash"/></svg></button>
+        </div>
+      </div>
+      <div id="history-slots" class="history-slots"></div>
+      <div class="history-foot"><p id="history-hint">最新5枚を一時保持します</p><button id="combine-open" class="primary" hidden><svg><use href="#i-stack"/></svg>結合・コピー</button></div>
+    </section>
+  </main>
+
+  <dialog id="help" class="dialog">
+    <div class="dialog-heading"><h2>使い方</h2><button class="icon-button" data-close aria-label="閉じる"><svg><use href="#i-close"/></svg></button></div>
+    <ol class="help-list">
+      <li>カメラを許可し、シャッターを押します。対応カメラではピンチでズーム、タップでフォーカスできます。</li>
+      <li>枠の辺や角をドラッグするか、ピンチしてトリミングします。編集後に「画像をコピー」を押すとPNG画像をコピーできます。</li>
+      <li>履歴の写真をドラッグすると順番を変更できます。複数選択すると、縦・横・グリッドに並べてコピーできます。</li>
+      <li>iPhoneではSafariの共有メニュー、AndroidではChromeのメニューからホーム画面に追加できます。</li>
+    </ol>
+  </dialog>
+
+  <dialog id="combine" class="dialog combine-dialog">
+    <div class="dialog-heading"><h2>結合プレビュー</h2><button class="icon-button" data-close aria-label="閉じる"><svg><use href="#i-close"/></svg></button></div>
+    <div id="layouts" class="segments" aria-label="結合レイアウト"><button data-layout="vertical" aria-pressed="true">縦方向</button><button data-layout="horizontal" aria-pressed="false">横方向</button><button data-layout="grid" aria-pressed="false">グリッド</button></div>
+    <div id="combined-frame" class="combined-frame"><img id="combined-image" alt="結合した写真" hidden><span id="combined-message">画像を準備中…</span></div>
+    <div class="combined-actions">
+      <button id="copy-separate" class="soft" disabled>個別コピーを試す</button>
+      <button id="copy-combined" class="primary" disabled><svg><use href="#i-copy"/></svg>結合画像をコピー</button>
+    </div>
+  </dialog>
+
+  <dialog id="manual-copy" class="dialog">
+    <div class="dialog-heading"><h2>画像を長押ししてコピー</h2><button class="icon-button" data-close aria-label="閉じる"><svg><use href="#i-close"/></svg></button></div>
+    <p>画像を長押しするか、右クリックして「画像をコピー」を選んでください。メニューが出ない場合は、最新版のSafariやChromeで開き直してください。</p>
+    <img id="manual-image" class="manual-image" alt="コピーする写真">
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden><span id="toast-icon" class="toast-icon"><svg><use href="#i-check"/></svg></span><span id="toast-text"></span><button id="toast-close" class="icon-button" aria-label="通知を閉じる"><svg><use href="#i-close"/></svg></button></div>
+  <script src="./app.js" type="module"></script>
+</body>
+</html>
