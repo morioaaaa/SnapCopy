@@ -28,12 +28,14 @@
 
 `docs/` がビルド不要の公開ディレクトリです。GitHub Pages の Settings → Pages で「Deploy from a branch」、`main`、`/docs` を選択します。ローカル確認は `python3 -m http.server --directory docs` を実行し、`http://localhost:8000` を開きます。
 
-ブラウザー検証は Playwright の Chromium と模擬カメラを使用します。
+Playwright の Chromium で模擬カメラからの撮影、画像編集、履歴、PNGの読み戻し、結合、メモリとオフライン動作を検証します。WebKit の iPhone 15 相当の表示では、サンプル画像を使ってユーザー操作からのPNGコピー、自動コピー、オフライン再読み込みを検証します。
 
 ```sh
 npm install --no-save playwright
 npx playwright install chromium
 node tests/browser.mjs
+npx playwright install webkit
+node tests/webkit.mjs
 ```
 
 iPhone Safari、ホーム画面から起動したPWA、Android端末、物理カメラのレンズ切り替え・ズーム・フォーカスは実機で検証してください。
