@@ -113,7 +113,10 @@ function showCamera(source, message = '') {
 function openDialog(dialog) {
   if (dialog.open) return;
   if (nativeDialogs) dialog.showModal();
-  else dialog.setAttribute('open', '');
+  else {
+    dialog.classList.add('dialog-fallback');
+    dialog.setAttribute('open', '');
+  }
 }
 
 function closeDialog(dialog) {
@@ -263,6 +266,7 @@ function useCopy(blob, photos) {
     toast('前のコピーが完了したら、もう一度押してください。', true);
     return;
   }
+  hideToast();
   const versions = photos.map(photo => [photo, photo.edit]);
   const operation = clipboardWrite([blob]);
   operation.then(() => {
@@ -807,7 +811,7 @@ function copySeparate() {
     toast('貼り付け先で枚数を確認してください。一部しか貼り付けられない場合は結合画像をコピーしてください。');
   }).catch(error => {
     if (photos !== combinePhotos || !ui.combine.open) return;
-    const denied = ['NotAllowedError', 'SecurityError'].includes(error.name);
+    const denied = error.name === 'SecurityError' || (error.name === 'NotAllowedError' && /not focused|permission/i.test(error.message));
     toast(denied ? '個別コピーが許可されませんでした。もう一度押すか、結合画像をコピーしてください。' : 'この環境で複数の画像を個別にコピーできませんでした。結合画像をコピーしてください。', true);
   });
 }

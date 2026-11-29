@@ -92,7 +92,11 @@ export function createCamera(views, changed) {
     show('pending');
     try {
       const stream = await acquire(currentTicket, switchFacing);
-      if (!stream || currentTicket !== ticket) return;
+      if (!stream) return;
+      if (currentTicket !== ticket) {
+        stream.getTracks().forEach(track => track.stop());
+        return;
+      }
       activeStream = stream;
       activeTrack = activeStream.getVideoTracks()[0];
       video.srcObject = activeStream;
@@ -226,12 +230,13 @@ export function createCamera(views, changed) {
 
     const track = activeTrack;
     const properties = {};
+    if (zoom) properties.zoom = zoom.value;
     if (focus) properties.pointsOfInterest = [{ x: facing === 'user' ? 1 - x : x, y }];
     if (focusModes.includes('single-shot')) properties.focusMode = 'single-shot';
     else if (focusModes.includes('continuous')) properties.focusMode = 'continuous';
     try {
       await track.applyConstraints({ advanced: [properties] });
-      if (track !== activeTrack) return;
+      if (track !== activeTrack || !focus) return;
       box.style.left = `${offsetX}px`;
       box.style.top = `${offsetY}px`;
       box.hidden = false;

@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="theme-color" content="#111214">
   <meta name="description" content="写真を撮って、そのままクリップボードへ。端末内で完結するカメラアプリ。">
   <link rel="manifest" href="./manifest.webmanifest">
@@ -39,7 +40,7 @@
       <div class="brand"><img src="./assets/brand.svg" alt="" width="38" height="38"><span>Snap<span>Copy</span></span></div>
       <div class="top-actions">
         <button id="help-open" class="icon-button" aria-label="使い方" title="使い方"><svg><use href="#i-help"/></svg></button>
-        <button id="settings-open" class="icon-button mobile-only" aria-label="撮影設定" title="撮影設定"><svg><use href="#i-menu"/></svg></button>
+        <button id="settings-open" class="icon-button mobile-only" aria-controls="sidebar" aria-expanded="false" aria-label="撮影設定" title="撮影設定"><svg><use href="#i-menu"/></svg></button>
       </div>
     </div>
   </header>

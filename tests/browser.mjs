@@ -127,6 +127,19 @@ try {
   await page.getByText('PNG画像をコピーしました', { exact: true }).waitFor();
   const cropSize = afterCorner.match(/\d+/g).map(Number);
   assert.deepEqual(await clipboard(), [['image/png', ...cropSize]]);
+
+  const touch = await context.newCDPSession(page);
+  const stage = await page.locator('#editor-stage').boundingBox();
+  const middleX = Math.round(stage.x + stage.width / 2);
+  const middleY = Math.round(stage.y + stage.height / 2);
+  const fingers = distance => [{ x: middleX - distance, y: middleY, id: 1 }, { x: middleX + distance, y: middleY, id: 2 }];
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(36) });
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: fingers(82) });
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  assert.ok(Number((await size()).match(/\d+/)[0]) < cropSize[0]);
+  await page.locator('#undo').click();
+  assert.equal(await size(), afterCorner);
+
   console.log('PASS crop ratios, corner and edge dragging, rotation, undo, reset, PNG content and dimensions');
 
   await page.locator('#editor-back').click();
@@ -204,6 +217,19 @@ try {
     if (process.env.SNAPCOPY_SCREENSHOTS && width < height) await page.screenshot({ path: path.join(process.env.SNAPCOPY_SCREENSHOTS, 'snapcopy-mobile.png') });
   }
   console.log('PASS mobile portrait and landscape layout without horizontal overflow');
+
+  const unsupported = await browser.newContext();
+  const fallbackPage = await unsupported.newPage();
+  await fallbackPage.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+  await fallbackPage.goto(url);
+  await fallbackPage.locator('#sample-start').click();
+  await fallbackPage.locator('#shutter').click();
+  await fallbackPage.getByRole('button', { name: '長押しでコピー' }).click();
+  assert.ok(await fallbackPage.locator('#manual-copy').isVisible());
+  assert.ok((await fallbackPage.locator('#manual-image').getAttribute('src')).startsWith('blob:'));
+  await fallbackPage.locator('#manual-copy [data-close]').click();
+  await fallbackPage.waitForFunction(() => !document.querySelector('#manual-image').hasAttribute('src'));
+  console.log('PASS image-copy fallback and URL cleanup when Clipboard API is missing');
 } finally {
   await browser?.close();
   server.close();

@@ -1,6 +1,6 @@
 const ROOT = new URL('./', self.location.href);
 const CACHE_PREFIX = 'snapcopy:' + ROOT.pathname + ':';
-const CACHE = CACHE_PREFIX + 'v1';
+const CACHE = CACHE_PREFIX + 'v2';
 const APP_FILES = [
   './', './index.html', './style.css', './app.js', './graphics.js', './camera.js', './manifest.webmanifest',
   './assets/brand.svg', './assets/icon.svg', './assets/icon-192.png', './assets/icon-512.png',

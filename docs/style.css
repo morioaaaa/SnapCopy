@@ -231,5 +231,6 @@ button.history-slot.drag-target { border-color: #fff; }
 }
 .dialog-toast { margin-top: 11px; padding: 8px 10px; color: var(--accent) !important; background: #272f24; border-radius: 7px; }
 .dialog-toast[data-error="true"] { color: #ffdbd2 !important; background: #392a29; }
-dialog[open]:not(:modal) { position: fixed; z-index: 7; inset: 10vh auto auto 50%; transform: translateX(-50%); margin: 0; }
+dialog:not([open]) { display: none; }
+.dialog-fallback[open] { position: fixed; z-index: 7; inset: 10vh auto auto 50%; transform: translateX(-50%); margin: 0; }
 .finder[data-source="pending"] video { opacity: 0; }

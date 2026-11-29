@@ -45,8 +45,8 @@ export function editSize(photo) {
 export function pixelCrop(photo) {
   const { width, height } = editSize(photo);
   const { x, y, w, h } = photo.edit.crop;
-  const left = Math.min(width - 1, Math.round(x * width));
-  const top = Math.min(height - 1, Math.round(y * height));
+  const left = clamp(Math.round(x * width), 0, width - 1);
+  const top = clamp(Math.round(y * height), 0, height - 1);
   return {
     x: left, y: top,
     width: Math.max(1, Math.round((x + w) * width) - left),
@@ -201,7 +201,7 @@ export function rotatedEdit(edit) {
   const { x, y, w, h } = edit.crop;
   return {
     turn: (edit.turn + 1) % 4,
-    ratio: '',
+    ratio: edit.ratio === '1' ? '1' : '',
     crop: { x: Math.max(0, 1 - y - h), y: x, w: h, h: w },
   };
 }
